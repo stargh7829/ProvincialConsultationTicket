@@ -1,0 +1,27 @@
+<Window x:Class="TechSupportBatchSubmitter.Wpf.Consultation.TransferRecipientDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="选择转办人" Width="470" SizeToContent="Height" ResizeMode="NoResize"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Background="#FFF7F4"
+        FontFamily="Microsoft YaHei UI" FocusManager.FocusedElement="{Binding ElementName=NameInput}">
+    <Window.Resources>
+        <ResourceDictionary Source="../Themes/SupportTheme.xaml"/>
+    </Window.Resources>
+    <StackPanel Margin="20">
+        <TextBlock Text="输入转办人的平台姓名" Style="{StaticResource PanelHeaderText}"/>
+        <DockPanel Margin="0,10,0,0">
+            <Button x:Name="SearchButton" DockPanel.Dock="Right" Content="查询" Margin="8,0,0,0" Click="Search_Click"/>
+            <TextBox x:Name="NameInput" Height="34" MaxLength="50" VerticalContentAlignment="Center"
+                     AutomationProperties.Name="转办人姓名" KeyDown="NameInput_KeyDown"/>
+        </DockPanel>
+        <ComboBox x:Name="Matches" DisplayMemberPath="DisplayName" Height="34" Margin="0,10,0,0"
+                  AutomationProperties.Name="平台转办人搜索结果" SelectionChanged="Match_Changed"/>
+        <TextBlock x:Name="Result" Text="按姓名查找，遇到同名时核对登录名。" TextWrapping="Wrap"
+                   Style="{StaticResource HintText}" Margin="0,8,0,8"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="取消" IsCancel="True"/>
+            <Button x:Name="ConfirmButton" Content="选定转办人" Style="{StaticResource PrimaryButton}"
+                    Margin="0" IsEnabled="False" Click="Confirm_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

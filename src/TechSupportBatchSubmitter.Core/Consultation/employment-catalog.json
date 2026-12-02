@@ -1,0 +1,460 @@
+{
+  "application": {
+    "code": "jy",
+    "label": "浙江省就业省集中系统"
+  },
+  "modules": [
+    {
+      "code": "sybx",
+      "label": "失业保险",
+      "items": [
+        {
+          "code": "sybx_1",
+          "label": "失业保险金相关"
+        },
+        {
+          "code": "sybx_2",
+          "label": "技能提升补贴相关"
+        },
+        {
+          "code": "sybx_3",
+          "label": "稳岗返还（稳岗补贴）申领相关"
+        },
+        {
+          "code": "sybx_4",
+          "label": "生育补助金相关"
+        },
+        {
+          "code": "sybx_5",
+          "label": "丧葬补助金和抚恤金相关"
+        },
+        {
+          "code": "sybx_6",
+          "label": "失业保险关系转移接续相关"
+        },
+        {
+          "code": "sybx_7",
+          "label": "其他失业保险内容"
+        }
+      ]
+    },
+    {
+      "code": "gyxgw",
+      "label": "公益性岗位",
+      "items": [
+        {
+          "code": "gyxgw_1",
+          "label": "公益性岗位认定管理相关"
+        },
+        {
+          "code": "gyxgw_2",
+          "label": "安置人员管理相关"
+        },
+        {
+          "code": "gyxgw_3",
+          "label": "公益性岗位补贴相关"
+        },
+        {
+          "code": "gyxgw_4",
+          "label": "公益性岗位其他相关"
+        }
+      ]
+    },
+    {
+      "code": "jyknry",
+      "label": "就业困难人员",
+      "items": [
+        {
+          "code": "jyknry_1",
+          "label": "就业困难人员认定相关"
+        },
+        {
+          "code": "jyknry_2",
+          "label": "就业困难人员社会保险补贴（单位吸纳）相关"
+        },
+        {
+          "code": "jyknry_3",
+          "label": "就业困难人员社会保险补贴（灵活就业）相关"
+        },
+        {
+          "code": "jyknry_4",
+          "label": "就业困难人员其他相关"
+        }
+      ]
+    },
+    {
+      "code": "gxbys",
+      "label": "高校毕业生",
+      "items": [
+        {
+          "code": "gxbys_1",
+          "label": "高校毕业生社保补贴（单位吸纳）相关"
+        },
+        {
+          "code": "gxbys_2",
+          "label": "高校毕业生社保补贴（灵活就业）相关"
+        },
+        {
+          "code": "gxbys_3",
+          "label": "高校毕业生就业补贴相关"
+        },
+        {
+          "code": "gxbys_4",
+          "label": "一次性求职补贴相关"
+        },
+        {
+          "code": "gxbys_5",
+          "label": "高校毕业生其他相关"
+        }
+      ]
+    },
+    {
+      "code": "jyjx",
+      "label": "就业见习",
+      "items": [
+        {
+          "code": "jyjx_1",
+          "label": "就业见习基地认定管理相关"
+        },
+        {
+          "code": "jyjx_2",
+          "label": "见习岗位认定管理相关"
+        },
+        {
+          "code": "jyjx_3",
+          "label": "见习人员登记管理相关"
+        },
+        {
+          "code": "jyjx_4",
+          "label": "见习补贴相关"
+        },
+        {
+          "code": "jyjx_5",
+          "label": "就业见习其他相关"
+        }
+      ]
+    },
+    {
+      "code": "jysy",
+      "label": "就业失业",
+      "items": [
+        {
+          "code": "jysy_1",
+          "label": "就业登记查询管理相关"
+        },
+        {
+          "code": "jysy_2",
+          "label": "失业登记查询管理相关"
+        },
+        {
+          "code": "jysy_3",
+          "label": "就业创业证查询管理相关"
+        },
+        {
+          "code": "jysy_4",
+          "label": "其他就业失业内容"
+        }
+      ]
+    },
+    {
+      "code": "cy",
+      "label": "创业",
+      "items": [
+        {
+          "code": "cy_1",
+          "label": "创业培训相关"
+        },
+        {
+          "code": "cy_2",
+          "label": "一次性创业补贴相关"
+        },
+        {
+          "code": "cy_1",
+          "label": "创业培训相关"
+        },
+        {
+          "code": "cy_3",
+          "label": "一次性创业社保补贴相关"
+        },
+        {
+          "code": "cy_4",
+          "label": "创业带动就业补贴相关"
+        },
+        {
+          "code": "cy_5",
+          "label": "创业孵化补贴相关"
+        },
+        {
+          "code": "cy_6",
+          "label": "创业场地租金补贴相关"
+        },
+        {
+          "code": "cy_11",
+          "label": "创业其他相关"
+        }
+      ]
+    },
+    {
+      "code": "cwzf",
+      "label": "财务支付",
+      "items": [
+        {
+          "code": "cwzf_3",
+          "label": "其他支付"
+        }
+      ]
+    },
+    {
+      "code": "zdqtbf",
+      "label": "重点群体帮扶",
+      "items": [
+        {
+          "code": "zdqtbf_2",
+          "label": "治理端（浙政钉和人社一体化）"
+        }
+      ]
+    },
+    {
+      "code": "ygjcdc",
+      "label": "用工监测调查",
+      "items": [
+        {
+          "code": "ygjcdc_1",
+          "label": "用工监测调查"
+        }
+      ]
+    },
+    {
+      "code": "cjsbbt",
+      "label": "企业女职工产假社保补贴",
+      "items": [
+        {
+          "code": "cjsbbt_1",
+          "label": "企业女职工产假社保补贴"
+        }
+      ]
+    },
+    {
+      "code": "ssyh",
+      "label": "税收优惠资格认定",
+      "items": [
+        {
+          "code": "ssyh_1",
+          "label": "单位吸纳就业税收优惠政策资格认定"
+        },
+        {
+          "code": "ssyh_2",
+          "label": "个人自主创业税收优惠政策资格认定"
+        }
+      ]
+    },
+    {
+      "code": "ldlzy",
+      "label": "劳动力资源",
+      "items": [
+        {
+          "code": "ldlzy_1",
+          "label": "治理端（浙政钉和人社一体化）"
+        },
+        {
+          "code": "ldlzy_2",
+          "label": "驾驶舱"
+        }
+      ]
+    },
+    {
+      "code": "dagl",
+      "label": "档案管理",
+      "items": [
+        {
+          "code": "dagl_1",
+          "label": "档案管理"
+        }
+      ]
+    },
+    {
+      "code": "dxbfp",
+      "label": "东西部扶贫",
+      "items": [
+        {
+          "code": "dxbfp_1",
+          "label": "东西部扶贫"
+        }
+      ]
+    },
+    {
+      "code": "jybt",
+      "label": "一次性吸纳就业补贴",
+      "items": [
+        {
+          "code": "jybt_1",
+          "label": "一次性吸纳就业补贴"
+        }
+      ]
+    },
+    {
+      "code": "jbxxwh",
+      "label": "基本信息维护",
+      "items": [
+        {
+          "code": "jbxxwh_1",
+          "label": "人员查询管理相关"
+        },
+        {
+          "code": "jbxxwh_2",
+          "label": "单位查询管理相关"
+        },
+        {
+          "code": "jbxxwh_3",
+          "label": "查询接口相关"
+        },
+        {
+          "code": "jbxxwh_4",
+          "label": "行政区划相关"
+        }
+      ]
+    },
+    {
+      "code": "tjbb",
+      "label": "统计报表",
+      "items": [
+        {
+          "code": "tjbb_1",
+          "label": "就业相关报表"
+        },
+        {
+          "code": "tjbb_2",
+          "label": "失业保险相关报表"
+        },
+        {
+          "code": "tjbb_3",
+          "label": "创业相关报表"
+        },
+        {
+          "code": "tjbb_4",
+          "label": "对口支援（东西部扶贫）相关报表"
+        }
+      ]
+    },
+    {
+      "code": "jyzjycyth",
+      "label": "就业资金业财一体化",
+      "items": [
+        {
+          "code": "jyzjycyth_1",
+          "label": "政策库相关"
+        },
+        {
+          "code": "jyzjycyth_2",
+          "label": "预算编制相关"
+        },
+        {
+          "code": "jyzjycyth_3",
+          "label": "支出户相关"
+        },
+        {
+          "code": "jyzjycyth_4",
+          "label": "银行发放名册相关"
+        },
+        {
+          "code": "jyzjycyth_5",
+          "label": "二次发放名册相关"
+        },
+        {
+          "code": "jyzjycyth_6",
+          "label": "资金汇总审批表相关"
+        },
+        {
+          "code": "jyzjycyth_7",
+          "label": "二次资金汇总审批相关"
+        },
+        {
+          "code": "jyzjycyth_8",
+          "label": "银行推送相关"
+        },
+        {
+          "code": "jyzjycyth_9",
+          "label": "银行回盘和其他资金确认相关"
+        },
+        {
+          "code": "jyzjycyth_10",
+          "label": "对账相关"
+        },
+        {
+          "code": "jyzjycyth_11",
+          "label": "促进就业资金表相关"
+        },
+        {
+          "code": "jyzjycyth_12",
+          "label": "财务日常管理相关"
+        },
+        {
+          "code": "jyzjycyth_13",
+          "label": "疑点处置相关"
+        },
+        {
+          "code": "jyzjycyth_14",
+          "label": "退款相关"
+        },
+        {
+          "code": "jyzjycyth_15",
+          "label": "监管大屏相关"
+        }
+      ]
+    },
+    {
+      "code": "2025msssxg",
+      "label": "2025民生实事相关",
+      "items": [
+        {
+          "code": "2025msssxg_1",
+          "label": "2025民生实事相关"
+        }
+      ]
+    },
+    {
+      "code": "qt",
+      "label": "其他",
+      "items": [
+        {
+          "code": "qt_1",
+          "label": "其他"
+        }
+      ]
+    }
+  ],
+  "problemTypes": [
+    {
+      "code": "101",
+      "label": "系统bug"
+    },
+    {
+      "code": "102",
+      "label": "区划调整"
+    },
+    {
+      "code": "103",
+      "label": "账号权限"
+    },
+    {
+      "code": "104",
+      "label": "事项规则调整"
+    },
+    {
+      "code": "105",
+      "label": "补贴标准调整"
+    },
+    {
+      "code": "106",
+      "label": "优化建议"
+    },
+    {
+      "code": "107",
+      "label": "数据处理"
+    },
+    {
+      "code": "jy-sjkkk",
+      "label": "数据库开库"
+    }
+  ]
+}

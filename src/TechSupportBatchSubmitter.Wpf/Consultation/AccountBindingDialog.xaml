@@ -1,0 +1,30 @@
+
+<Window x:Class="TechSupportBatchSubmitter.Wpf.Consultation.AccountBindingDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="省平台账号绑定" Width="460" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Icon="/ProvincialConsultation;component/Assets/ProvincialIcon.ico"
+        Background="#FFF7F4" FontFamily="Microsoft YaHei UI">
+    <Window.Resources>
+        <ResourceDictionary Source="../Themes/SupportTheme.xaml"/>
+    </Window.Resources>
+    <Border Style="{StaticResource CatCard}" Margin="14" Padding="18">
+        <StackPanel>
+            <TextBlock x:Name="BindingTitle" Style="{StaticResource PanelHeaderText}" Margin="0,0,0,14"/>
+            <TextBlock Text="登录名" Margin="0,0,0,5"/>
+            <TextBox x:Name="LoginName" Height="34" Margin="0,0,0,12" VerticalContentAlignment="Center"/>
+            <TextBlock Text="密码" Margin="0,0,0,5"/>
+            <PasswordBox x:Name="PasswordField" Height="34" VerticalContentAlignment="Center" Padding="8,0"/>
+            <TextBlock x:Name="BindingStatus" Style="{StaticResource HintText}" TextWrapping="Wrap"
+                       Margin="0,8,0,12"/>
+            <DockPanel LastChildFill="False">
+                <Button x:Name="RemoveButton" DockPanel.Dock="Left" Content="解绑当前账号"
+                        Click="Remove_Click"/>
+                <Button DockPanel.Dock="Right" Content="取消" IsCancel="True" Margin="0"/>
+                <Button DockPanel.Dock="Right" Content="保存绑定" IsDefault="True"
+                        Style="{StaticResource PrimaryButton}" Click="Save_Click"/>
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,288 @@
+
+<Window x:Class="TechSupportBatchSubmitter.Wpf.Consultation.ProvincialConsultationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="省人社运维协同 · 咨询工单"
+        Icon="/ProvincialConsultation;component/Assets/ProvincialIcon.ico"
+        Width="1500" Height="900" MinWidth="1120" MinHeight="680"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Background="#FFF7F4" FontFamily="Microsoft YaHei UI"
+        SnapsToDevicePixels="True" UseLayoutRounding="True" Loaded="InitializeWindow_Loaded">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" CornerRadius="0" GlassFrameThickness="0"
+                            ResizeBorderThickness="6" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Themes/SupportTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="ConsultationGridText" TargetType="TextBlock">
+                <Setter Property="Margin" Value="8,0,5,0"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Background="{StaticResource AppBgBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Background="#FFFDFB" BorderBrush="{StaticResource InkBrush}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid ClipToBounds="True">
+                <Grid Width="62" Height="58" HorizontalAlignment="Left" VerticalAlignment="Top"
+                      Margin="62,-5,0,0" IsHitTestVisible="False">
+                    <Polygon Points="0,41 23,0 48,42" Fill="{StaticResource InkBrush}"/>
+                    <Polygon Points="11,39 24,12 38,41" Fill="{StaticResource EarInnerBrush}"/>
+                </Grid>
+                <Grid Width="62" Height="58" HorizontalAlignment="Right" VerticalAlignment="Top"
+                      Margin="0,-2,214,0" IsHitTestVisible="False">
+                    <Polygon Points="4,42 31,0 58,41" Fill="{StaticResource InkBrush}"/>
+                    <Polygon Points="15,41 31,12 47,39" Fill="{StaticResource EarInnerBrush}"/>
+                </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Margin="156,0,0,0">
+                    <Border Width="42" Height="42" CornerRadius="12" Background="White"
+                            BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Margin="0,0,10,0">
+                        <Image Source="/ProvincialConsultation;component/Assets/CatMascot.png"
+                               Stretch="Uniform" Margin="2"/>
+                    </Border>
+                    <TextBlock Text="省人社运维协同 · 咨询工单" FontSize="20" FontWeight="Bold"
+                               Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
+                    <Border Background="{StaticResource HoneySoftBrush}" BorderBrush="#FFD66B"
+                            BorderThickness="1" CornerRadius="10" Padding="8,2"
+                            Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="VersionBadge" Text="逐条提交" Foreground="#8A5A00" FontWeight="SemiBold"/>
+                    </Border>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Margin="0,0,14,0" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource WindowCaptionButton}" Content="━" ToolTip="最小化"
+                            Click="MinimizeWindow_Click"/>
+                    <Button Style="{StaticResource WindowCaptionButton}" Content="▢" ToolTip="最大化或还原"
+                            Click="MaximizeWindow_Click"/>
+                    <Button Style="{StaticResource WindowCaptionButton}" Content="×" ToolTip="关闭"
+                            Click="CloseWindow_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LoginColumn" Width="435"/>
+                <ColumnDefinition x:Name="SplitterColumn" Width="8"/>
+                <ColumnDefinition x:Name="WorkspaceColumn" Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="LoginPane" Style="{StaticResource CatCard}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="12">
+                        <StackPanel x:Name="BrowserActions">
+                            <StackPanel Orientation="Horizontal">
+                                <Grid Width="26" Height="22" Margin="0,0,8,0">
+                                    <Polygon Points="2,12 8,0 14,12 13,12 20,0 25,12"
+                                             Fill="{StaticResource InkBrush}"/>
+                                    <Polygon Points="6,12 9,5 12,12" Fill="{StaticResource EarInnerBrush}"/>
+                                    <Polygon Points="16,12 20,5 23,12" Fill="{StaticResource EarInnerBrush}"/>
+                                </Grid>
+                                <TextBlock x:Name="BrowserRoleTitle" Text="发起账号网页" Style="{StaticResource PanelHeaderText}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel x:Name="BrowserCommandRow" Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Content="打开登录页" Style="{StaticResource PrimaryButton}" Click="OpenLogin_Click"/>
+                                <Button Content="核对登录" Click="CheckLogin_Click"/>
+                                <Button Content="最小化" MinWidth="66" Click="ToggleLoginCollapse_Click"/>
+                                <Button x:Name="ExpandLoginButton" Content="放大页面" MinWidth="78"
+                                        Margin="0" Click="ToggleLoginPane_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="AccountPickerLabel" Text="切换账号" Style="{StaticResource HintText}"
+                                       Margin="0,10,0,3"/>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="账号绑定" Click="BindAccount_Click"
+                                        Margin="8,0,0,0"/>
+                                <ComboBox x:Name="AccountList" Height="34" VerticalContentAlignment="Center"
+                                          DisplayMemberPath="Label" SelectionChanged="Account_SelectionChanged"
+                                          AutomationProperties.LabeledBy="{Binding ElementName=AccountPickerLabel}"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="LoginEmptyState" Grid.Row="1" Background="{StaticResource SurfaceBrush}"
+                            CornerRadius="0,0,7,7">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Image Source="/ProvincialConsultation;component/Assets/CatMascot.png"
+                                   Width="106" Height="106"/>
+                            <TextBlock Text="登录省人社运维协同" Style="{StaticResource PanelHeaderText}"
+                                       Margin="0,14,0,0" HorizontalAlignment="Center"/>
+                            <TextBlock Text="从右侧账号标签选择本次身份" Style="{StaticResource HintText}"
+                                       Margin="0,5,0,0" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <wv2:WebView2 x:Name="SenderWebView" Grid.Row="1" Visibility="Collapsed" Margin="1"/>
+                    <wv2:WebView2 x:Name="HandlerWebView" Grid.Row="1" Visibility="Collapsed" Margin="1"/>
+                </Grid>
+            </Border>
+            <Border x:Name="CollapsedLoginBar" Visibility="Collapsed" Style="{StaticResource CatCard}" Padding="0">
+                <Button Content="恢复&#x0a;页面" MinWidth="36" Margin="0" Padding="4,12"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        Click="ToggleLoginCollapse_Click"/>
+            </Border>
+            <GridSplitter x:Name="LoginSplitter" Grid.Column="1" Width="8"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                          Background="{StaticResource LineBrush}" ShowsPreview="True"/>
+
+            <Grid x:Name="WorkspacePane" Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Style="{StaticResource CatCard}" Padding="16,13" Margin="0,0,0,10">
+                    <Grid x:Name="WorkbookActions">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="导入批次" Style="{StaticResource PanelHeaderText}"/>
+                            <ComboBox x:Name="ImportBatchList" DisplayMemberPath="DisplayName" SelectedValuePath="Id"
+                                      SelectionChanged="ImportBatch_SelectionChanged" Margin="0,6,12,0"
+                                      Height="34" VerticalContentAlignment="Center"
+                                      AutomationProperties.Name="导入批次"/>
+                            <TextBlock x:Name="WorkbookInfo" Text="上传 Excel 后会选中新批次。"
+                                       Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,5,12,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="导入 Excel" Click="OpenWorkbook_Click"
+                                Style="{StaticResource PrimaryButton}" Margin="0" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,10">
+                    <Border Style="{StaticResource StatCard}" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock x:Name="TotalCount" Text="0" Style="{StaticResource StatValue}"/>
+                            <TextBlock Text="总数" Style="{StaticResource StatLabel}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatCard}" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock x:Name="ValidCount" Text="0" Style="{StaticResource StatValue}" Foreground="#067647"/>
+                            <TextBlock Text="校验通过" Style="{StaticResource StatLabel}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatCard}">
+                        <StackPanel>
+                            <TextBlock x:Name="InvalidCount" Text="0" Style="{StaticResource StatValue}" Foreground="#B54708"/>
+                            <TextBlock Text="需修改" Style="{StaticResource StatLabel}"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <StackPanel Grid.Row="2" Margin="0,0,0,10">
+                    <TextBlock x:Name="AccountStatus" Text="发起账号：待登录    处理账号：待登录"
+                               Style="{StaticResource HintText}" Margin="4,0,0,6" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite"/>
+                    <TabControl x:Name="WorkflowTabs" SelectedIndex="0" SelectionChanged="Workflow_SelectionChanged">
+                        <TabItem Header="发起账号">
+                            <Border Style="{StaticResource Card}" Padding="12">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="更改转办人" Click="ChooseRecipient_Click" Margin="8,0,0,0"/>
+                                        <TextBlock x:Name="RecipientText" Style="{StaticResource HintText}"
+                                                   VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,7,0,0">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                                            <Button Content="提交并转办" Click="Create_Click"/>
+                                            <Button Content="全部提交并转办" Click="CreateBatch_Click"
+                                                    Style="{StaticResource PrimaryButton}" Margin="0"/>
+                                        </StackPanel>
+                                        <TextBlock Text="当前批次逐条转办，批量提交间隔 10 秒。"
+                                                   Style="{StaticResource HintText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                        </TabItem>
+                        <TabItem Header="处理账号">
+                            <Border Style="{StaticResource Card}" Padding="12">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                                        <Button Content="办理所选工单" Click="Handle_Click"/>
+                                        <Button Content="全部审核" Click="HandleBatch_Click"
+                                                Style="{StaticResource PrimaryButton}" Margin="0"/>
+                                    </StackPanel>
+                                    <TextBlock Text="审核当前批次的待办，逐条带入 Excel 原行备注。"
+                                               Style="{StaticResource HintText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                            </Border>
+                        </TabItem>
+                    </TabControl>
+                    <WrapPanel Margin="2,7,0,0">
+                        <Button Content="核验所选工单" Click="Verify_Click" Margin="0,0,8,0"/>
+                        <TextBox x:Name="RecoveryNumber" Width="155" MaxLength="13" Height="32"
+                                 VerticalContentAlignment="Center" Visibility="Collapsed"
+                                 AutomationProperties.Name="核验时使用的省平台工单编号"
+                                 ToolTip="只有未收到编号时才需要手动补录。"/>
+                    </WrapPanel>
+                </StackPanel>
+
+                <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0">
+                    <Grid>
+                        <DataGrid x:Name="OrdersGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="OrderSelection_Changed"
+                                  FrozenColumnCount="2" HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Auto" AutomationProperties.Name="咨询工单录入清单">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="行号" Binding="{Binding RowNumber}" Width="62"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="工单标题" Binding="{Binding Input.Title}" Width="240"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="流程状态" Binding="{Binding WorkflowStatus}" Width="130"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="工单编号" Binding="{Binding Number}" Width="135"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="模块" Binding="{Binding Input.Module}" Width="120"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="所属事项" Binding="{Binding Input.Item}" Width="176"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="问题类型" Binding="{Binding Input.ProblemType}" Width="94"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="校验结果" Binding="{Binding ValidationText}" Width="240"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="应用类型" Binding="{Binding Input.Application}" Width="150"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="问题描述" Binding="{Binding Input.Description}" Width="230"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="备注" Binding="{Binding Input.Remark}" Width="190"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Border x:Name="WorkbookEmptyState" Style="{StaticResource EmptyCatState}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,44,0,0">
+                            <StackPanel>
+                                <Image Source="/ProvincialConsultation;component/Assets/CatMascot.png" Width="70"/>
+                                <TextBlock x:Name="EmptyMessage" Text="读取清单后显示工单" Style="{StaticResource HintText}"
+                                           Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+        <Border Grid.Row="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+                Padding="16,10" Background="{StaticResource SurfaceBrush}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                    <Button x:Name="StopBatchButton" Content="停止批次" Click="StopBatch_Click"
+                            MinWidth="82" Visibility="Collapsed"/>
+                    <Button Content="操作步骤" MinWidth="82" Click="ShowGuide_Click"/>
+                    <Button Content="打开日志" MinWidth="82" Margin="0" Click="OpenLogs_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="StatusText" Text="先读取 Excel，选定一条工单。"
+                           Style="{StaticResource HintText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
