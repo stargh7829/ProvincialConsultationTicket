@@ -15,7 +15,6 @@ public partial class ProvincialConsultationWindow : Window
 {
     private const string DefaultRecipientName = "蔡依宁";
     private const double MinimumLoginWidth = 380;
-    private static readonly TimeSpan BatchInterval = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan ResponseWindow = TimeSpan.FromSeconds(45);
     private static readonly string DataDirectory =
         Path.Combine(Services.ApplicationPaths.RootDirectory, "ProvincialConsultation");
@@ -70,7 +69,10 @@ public partial class ProvincialConsultationWindow : Window
             Path.Combine(DataDirectory, "Profiles", directory), stage);
         var role = new RoleSession(account, stage, browser);
         browser.BeforeSubmission = attempt => ClaimSubmission(role, attempt);
-        browser.SubmissionStatusChanged += (message, _) => StatusText.Text = message;
+        browser.SubmissionStatusChanged += (message, _) =>
+        {
+            if (!_closed && _batch is null) StatusText.Text = message;
+        };
         browser.LoginPageChanged += () => _ = Dispatcher.InvokeAsync(() => OnLoginPageChangedAsync(role));
         browser.ReceiptReceived += (attempt, receipt) =>
         {
@@ -265,7 +267,7 @@ public partial class ProvincialConsultationWindow : Window
     }
 
     private async void ChooseRecipient_Click(object sender, RoutedEventArgs e) =>
-        await RunOrderActionAsync(_sender, batch: false, async token =>
+        await RunOrderActionAsync(_sender, all: false, async token =>
         {
             ClearPreparation();
             var identity = await CheckIdentityAsync(_sender, token);
@@ -440,47 +442,18 @@ public partial class ProvincialConsultationWindow : Window
             : $"已读取 {items.Length} 条工单，并恢复 {recovered} 条历史进度。";
     }
 
-    private async void Create_Click(object sender, RoutedEventArgs e) =>
-        await RunOrderActionAsync(_sender, batch: false, async token =>
-        {
-            ClearPreparation();
-            RequireNoInFlightOrder();
-            var identity = await CheckIdentityAsync(_sender, token);
-            var item = SelectedItem();
-            if (item.Progress is not null)
-            {
-                throw new InvalidOperationException("这条工单已有发起记录。请查看当前状态或核验工单。");
-            }
-
-            var recipient = await GetRecipientAsync(identity, token);
-            if (recipient is null) return "请选择转办人后再提交。";
-            var form = await PrepareFormAsync(_sender, item, identity.Id, recipient, null, token);
-            PrepareOrder(_sender, item, identity.Id, recipient, form, null);
-            return $"第 {item.RowNumber} 行将转办给 {recipient.Name}。请在左侧省平台弹窗确认。";
-        });
-
-    private async void Handle_Click(object sender, RoutedEventArgs e) =>
-        await RunOrderActionAsync(_handler, batch: false, async token =>
-        {
-            ClearPreparation();
-            RequireNoInFlightOrder();
-            var handler = await CheckIdentityAsync(_handler, token);
-            var item = SelectedItem();
-            var senderId = item.Progress?.SenderId ?? "";
-            var form = await PrepareFormAsync(_handler, item, senderId, handler, null, token);
-            PrepareOrder(_handler, item, senderId, handler, form, null);
-            return $"已为工单 {item.Number} 填入同意和原行备注。请在左侧省平台弹窗确认。";
-        });
-
     private async Task<(string Key, string[] Baseline, string? HandlingId)> PrepareFormAsync(RoleSession role, ConsultationWorkItem item,
-        string senderId, ProvincialIdentity handler, string? batchId, CancellationToken token)
+        string senderId, ProvincialIdentity handler, string? batchId, CancellationToken token, Action<OrderStep> showPhase)
     {
         var draft = item.Row.Draft!;
         var batch = batchId is not null;
         if (role == _sender)
         {
+            showPhase(OrderStep.Lookup);
             var baseline = await role.Browser.FindCreatedAsync(draft, senderId, token);
+            showPhase(OrderStep.OpenPage);
             await ShowBrowserAsync(role, ProvincialConsultationRoutes.Add, token);
+            showPhase(OrderStep.Fill);
             var preview = await role.Browser.PrepareTransferAsync(draft, senderId, handler, token);
             if (!preview.HasSingleRecipient || !preview.CanTransferDirectly || !preview.HasInitiator || !preview.HasCity)
             {
@@ -488,6 +461,7 @@ public partial class ProvincialConsultationWindow : Window
             }
 
             _audit.Write("预填发起表单", new { batchId, excelRow = item.RowNumber, knownMatches = baseline.Numbers.Length });
+            showPhase(OrderStep.Precheck);
             var confirmation = await role.Browser.OpenCreateConfirmationAsync(draft, senderId, handler, token, batch);
             return (confirmation.Key, baseline.Numbers, null);
         }
@@ -501,11 +475,15 @@ public partial class ProvincialConsultationWindow : Window
             throw new InvalidOperationException("登录身份与这条工单的发起、处理账号对不上。");
         }
 
+        showPhase(OrderStep.Lookup);
         var pending = await role.Browser.FindAssignedAsync(number, draft, senderId, handler.Id, token);
         _audit.Write("核验处理账号待办", new { batchId, excelRow = item.RowNumber, orderNumber = number });
+        showPhase(OrderStep.OpenPage);
         await ShowBrowserAsync(role, ProvincialConsultationRoutes.Pending(pending.HandlingId), token);
+        showPhase(OrderStep.Fill);
         await role.Browser.FillAssignedAsync(pending, draft, senderId, handler.Id, token);
         _audit.Write("预填办理表单", new { batchId, excelRow = item.RowNumber, orderNumber = number });
+        showPhase(OrderStep.Precheck);
         var prepared = await role.Browser.OpenHandleConfirmationAsync(pending, draft, token, batch);
         return (prepared.Key, progress.PreviouslyKnownNumbers, pending.HandlingId);
     }
@@ -583,7 +561,10 @@ public partial class ProvincialConsultationWindow : Window
             {
                 throw new InvalidOperationException("请填入 13 位平台工单编号，或留空自动查找。");
             }
-            return await ReconcileAsync(_workbookPath!, item, progress, fallback.Length == 0 ? null : fallback, token);
+            var message = await ReconcileAsync(_workbookPath!, item, progress, fallback.Length == 0 ? null : fallback, token);
+            return _inFlight?.Attempt.AttemptId == progress.AttemptId && item.Progress?.State != progress.State
+                ? message + "\n原请求仍未回执。若要继续新操作，请关闭后重新打开工具。"
+                : message;
         });
 
     private void ProcessNextReceipt()
@@ -699,6 +680,7 @@ public partial class ProvincialConsultationWindow : Window
     {
         if (_sender is null || !ReferenceEquals(e.Source, WorkflowTabs) || CurrentRole == _presentedRole) return;
         ClearPreparation();
+        foreach (var item in _items) item.IsChecked = false;
         SynchronizeAccountPicker();
         PresentBrowser();
         RefreshRows();
@@ -722,6 +704,11 @@ public partial class ProvincialConsultationWindow : Window
             ? _items.Where(item => handlerId is not null && !item.IsOtherBatch && item.Progress is { } progress &&
                 progress.HandlerId == handlerId && progress.State != ConsultationProgressState.CreateUnverified).ToArray()
             : _items;
+        foreach (var item in _items)
+        {
+            item.CanSelect = CanProcess(item, isHandling ? _handler : _sender, handlerId);
+        }
+
         _refreshingRows = true;
         try
         {
@@ -863,8 +850,8 @@ public partial class ProvincialConsultationWindow : Window
         var dialog = new CuteDialog("工单操作步骤",
             $"1. 在「发起账号」登录。转办人默认为{DefaultRecipientName}，需要调整时点「更改转办人」。\n"
             + "2. 导入 Excel。上方默认选中新批次，两个标签共用当前批次。\n"
-            + "3. 在「发起账号」点「全部提交并转办」。确认后，每隔至少 10 秒处理一条。也可选一条再点「提交并转办」。\n"
-            + "4. 切到「处理账号」登录，点「全部审核」。工具会按清单逐条核对工单并带入原行备注。也可办理单条。\n"
+            + "3. 勾选一条或多条后点「提交并转办所选」，也可以点「全部提交并转办」。在工具确认一次后自动逐条转办。\n"
+            + "4. 切到「处理账号」登录，勾选后点「审核所选工单」，也可以点「全部审核」。每条核验后随机等待 30–60 秒再开始下一条。\n"
             + "5. 若显示待核验，点「核验所选工单」。日志记录每次请求与核验结果。",
             showCancel: false) { Owner = this };
         dialog.ShowDialog();
@@ -883,7 +870,7 @@ public partial class ProvincialConsultationWindow : Window
         }
     }
 
-    private Task RunOrderActionAsync(RoleSession role, bool batch, Func<CancellationToken, Task<string>> action,
+    private Task RunOrderActionAsync(RoleSession role, bool all, Func<CancellationToken, Task<string>> action,
         string? actionName = null) =>
         RunAsync(async token =>
         {
@@ -891,10 +878,10 @@ public partial class ProvincialConsultationWindow : Window
             var context = new
             {
                 stage = role.Stage.ToString(),
-                mode = batch ? "batch" : "single",
+                mode = actionName is not null ? "settings" : all ? "all" : "checked",
                 actionName,
                 importId = _importBatch?.Id,
-                excelRow = batch ? null : item?.RowNumber
+                excelRows = all ? null : _items.Where(row => row.IsChecked).Select(row => row.RowNumber).ToArray()
             };
             try
             {
@@ -932,6 +919,11 @@ public partial class ProvincialConsultationWindow : Window
                 }
                 return message;
             }
+            catch (TimeoutException error)
+            {
+                ClearPreparation();
+                return LogOrderIssue("工单操作超时", new { operation = context, detail = error.Message }, error.Message);
+            }
             catch (Exception error) when (error is not OperationCanceledException)
             {
                 ClearPreparation();
@@ -952,6 +944,7 @@ public partial class ProvincialConsultationWindow : Window
         WebView2RuntimeNotFoundException => "未检测到 Microsoft Edge WebView2 Runtime。",
         UnauthorizedAccessException => "无法访问本机工单文件或日志目录。",
         IOException => "本机工单文件或日志读写失败，请核对文件是否由其他窗口占用。",
+        TimeoutException => error.Message,
         InvalidOperationException => error.Message,
         _ => $"操作遇到程序错误（{error.GetType().Name}）。"
     };
@@ -984,6 +977,7 @@ public partial class ProvincialConsultationWindow : Window
     {
         if (_busy || _closed) return;
         _busy = true;
+        BatchProgressPanel.Visibility = Visibility.Collapsed;
         BrowserActions.IsEnabled = WorkbookActions.IsEnabled = WorkflowTabs.IsEnabled = OrdersGrid.IsEnabled = false;
         StatusText.Text = "正在核对…";
         try

@@ -25,8 +25,13 @@ $releaseDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 $stagingRoot = Join-Path $repo ('artifacts/package-' + [Guid]::NewGuid().ToString('N'))
 $appDirectory = Join-Path $stagingRoot '省人社运维协同咨询工单工具'
 $manualPath = Join-Path $repo "docs/操作手册/省人社运维协同咨询工单操作手册-v$version.pdf"
+$manualName = '操作手册.pdf'
 if (-not (Test-Path -LiteralPath $manualPath -PathType Leaf)) {
-    throw '正式 PDF 操作手册缺失。'
+    $manualPath = Join-Path $repo "docs/操作手册/省人社运维协同咨询工单操作步骤-v$version.txt"
+    $manualName = '操作步骤.txt'
+}
+if (-not (Test-Path -LiteralPath $manualPath -PathType Leaf)) {
+    throw '缺少与版本对应的操作说明。'
 }
 New-Item -ItemType Directory -Path $appDirectory,$releaseDirectory -Force | Out-Null
 
@@ -35,7 +40,7 @@ if ($LASTEXITCODE -ne 0) { throw '省平台便携版构建失败。' }
 
 $executable = Join-Path $appDirectory "$assemblyName.exe"
 if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw '省平台可执行文件未生成。' }
-Copy-Item -LiteralPath $manualPath -Destination (Join-Path $appDirectory '操作手册.pdf')
+Copy-Item -LiteralPath $manualPath -Destination (Join-Path $appDirectory $manualName)
 
 $zipName = "ProvincialConsultationTicket-v$version-win-x64.zip"
 $temporaryZip = Join-Path $stagingRoot $zipName

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
@@ -171,13 +172,26 @@ internal sealed class ProvincialConsultationBrowser(
         var destination = ProvincialConsultationRoutes.Address(route);
         var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         ulong? navigationId = null;
+        var isPending = route.StartsWith(ProvincialConsultationRoutes.Orders + "/toInvite/", StringComparison.Ordinal);
+        var endpoint = isPending ? ProvincialConsultationRoutes.Orders + "/toInvite/{办理标识}"
+            : route.StartsWith(ProvincialConsultationRoutes.Orders + "/viewNew/", StringComparison.Ordinal)
+                ? ProvincialConsultationRoutes.Orders + "/viewNew/{工单编号}" : route;
+        var pageName = isPending ? "待办理工单页面" : route switch
+        {
+            ProvincialConsultationRoutes.Add => "工单发起页面",
+            ProvincialConsultationRoutes.Login => "登录页面",
+            ProvincialConsultationRoutes.Dashboard => "平台首页",
+            _ => "工单详情页面"
+        };
+        var start = Stopwatch.GetTimestamp();
+        var result = "未完成";
+        var onDestination = false;
 
         void TrackNavigation(object? sender, CoreWebView2NavigationStartingEventArgs args)
         {
-            if (args.Uri == destination.AbsoluteUri)
-            {
-                navigationId ??= args.NavigationId;
-            }
+            var matches = Uri.TryCreate(args.Uri, UriKind.Absolute, out var target) && target == destination;
+            if (!args.IsRedirected && matches) navigationId = args.NavigationId;
+            if (args.NavigationId == navigationId) onDestination = matches;
         }
 
         void OnLoaded(object? sender, CoreWebView2NavigationCompletedEventArgs args)
@@ -186,8 +200,7 @@ internal sealed class ProvincialConsultationBrowser(
             {
                 return;
             }
-            if (route.StartsWith(ProvincialConsultationRoutes.Orders + "/toInvite/", StringComparison.Ordinal) &&
-                args.HttpStatusCode == 403)
+            if (isPending && args.HttpStatusCode == 403)
             {
                 loaded.TrySetException(new PendingAccessDeniedException(httpStatus: 403));
                 return;
@@ -202,21 +215,44 @@ internal sealed class ProvincialConsultationBrowser(
             }
         }
 
+        void OnDocumentReady(object? sender, CoreWebView2DOMContentLoadedEventArgs args)
+        {
+            // The pending form can be inspected once its document is ready; slow images need not finish.
+            if (isPending && onDestination && args.NavigationId == navigationId)
+            {
+                loaded.TrySetResult();
+            }
+        }
+
         coreWebView.NavigationStarting += TrackNavigation;
+        coreWebView.DOMContentLoaded += OnDocumentReady;
         coreWebView.NavigationCompleted += OnLoaded;
         try
         {
             coreWebView.Navigate(destination.AbsoluteUri);
-            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(25), cancellationToken);
+            var limit = isPending ? 45 : 25;
+            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(limit), cancellationToken);
+            result = "就绪";
         }
         catch (TimeoutException)
         {
-            throw new InvalidOperationException("等待省平台页面加载超时，请检查网络后重试。");
+            result = "超时";
+            coreWebView.Stop();
+            throw new TimeoutException($"{pageName}（GET）在 {(isPending ? 45 : 25)} 秒内未就绪。");
+        }
+        catch (OperationCanceledException)
+        {
+            result = "已取消";
+            coreWebView.Stop();
+            throw;
         }
         finally
         {
             coreWebView.NavigationStarting -= TrackNavigation;
+            coreWebView.DOMContentLoaded -= OnDocumentReady;
             coreWebView.NavigationCompleted -= OnLoaded;
+            audit.Write("省平台页面计时", new { page = pageName, endpoint, method = "GET", result,
+                elapsedMs = (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds });
         }
     }
 
@@ -515,19 +551,41 @@ internal sealed class ProvincialConsultationBrowser(
                 }
             })()
             """;
+        var start = Stopwatch.GetTimestamp();
+        var result = "未完成";
         core.WebMessageReceived += OnMessage;
         try
         {
-            await core.ExecuteScriptAsync(script);
-            return await completion.Task.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken);
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            deadline.CancelAfter(TimeSpan.FromSeconds(25));
+            await core.ExecuteScriptAsync(script).WaitAsync(deadline.Token);
+            var response = await completion.Task.WaitAsync(deadline.Token);
+            result = "完成";
+            return response;
         }
-        catch (TimeoutException)
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new InvalidOperationException("等待平台预检超时，请核对当前页面和登录状态后重试。");
+            result = "超时";
+            var operation = command switch
+            {
+                "readIdentity" => "登录身份读取（个人资料及人员目录）",
+                "findPending" => "待办列表查询（POST list）",
+                "findCreated" => "工单列表查询（POST list）",
+                "prepareNew" => "发起表单预填",
+                "prepareHandling" => "办理表单核对",
+                "verifyDetail" => "平台详情核验",
+                "openCreateConfirmation" => "发起确认预检",
+                "openHandleConfirmation" => "办理确认预检（POST turnToCheck）",
+                "runBatchConfirmation" => "平台提交确认",
+                _ => $"平台操作 {command}"
+            };
+            throw new TimeoutException($"{operation}在 25 秒内未返回。");
         }
         finally
         {
             core.WebMessageReceived -= OnMessage;
+            audit.Write("省平台调用计时", new { command, result,
+                elapsedMs = (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds });
         }
     }
 

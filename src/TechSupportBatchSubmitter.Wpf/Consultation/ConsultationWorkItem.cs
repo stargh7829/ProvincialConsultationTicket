@@ -7,6 +7,32 @@ internal sealed class ConsultationWorkItem(
     ConsultationWorkbookRow row, string? key, bool duplicate, ConsultationProgress? progress,
     string importId, bool ownsLegacyProgress) : INotifyPropertyChanged
 {
+    private bool _isChecked;
+    private bool _canSelect;
+
+    public bool IsChecked
+    {
+        get => _isChecked;
+        set
+        {
+            if (_isChecked == value || (value && !_canSelect)) return;
+            _isChecked = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsChecked)));
+        }
+    }
+
+    public bool CanSelect
+    {
+        get => _canSelect;
+        set
+        {
+            if (_canSelect == value) return;
+            _canSelect = value;
+            if (!value) IsChecked = false;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanSelect)));
+        }
+    }
+
     public ConsultationWorkbookRow Row { get; } = row;
     public string? Key { get; } = key;
     public ConsultationProgress? Progress { get; private set; } = progress;

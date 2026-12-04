@@ -35,7 +35,7 @@
     <AssemblyName>ProvincialConsultation</AssemblyName>
     <Product>省人社运维协同咨询工单工具</Product>
     <Company>Internal Tools</Company>
-    <Version>0.3.8</Version>
+    <Version>0.3.10</Version>
   </PropertyGroup>
 
 </Project>

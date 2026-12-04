@@ -205,11 +205,11 @@
                                     </DockPanel>
                                     <DockPanel Margin="0,7,0,0">
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
-                                            <Button Content="提交并转办" Click="Create_Click"/>
+                                            <Button Content="提交并转办所选" Click="Create_Click"/>
                                             <Button Content="全部提交并转办" Click="CreateBatch_Click"
                                                     Style="{StaticResource PrimaryButton}" Margin="0"/>
                                         </StackPanel>
-                                        <TextBlock Text="当前批次逐条转办，批量提交间隔 10 秒。"
+                                        <TextBlock Text="可勾选多条，确认后逐条转办。"
                                                    Style="{StaticResource HintText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                     </DockPanel>
                                 </StackPanel>
@@ -219,11 +219,11 @@
                             <Border Style="{StaticResource Card}" Padding="12">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
-                                        <Button Content="办理所选工单" Click="Handle_Click"/>
+                                        <Button Content="审核所选工单" Click="Handle_Click"/>
                                         <Button Content="全部审核" Click="HandleBatch_Click"
                                                 Style="{StaticResource PrimaryButton}" Margin="0"/>
                                     </StackPanel>
-                                    <TextBlock Text="审核当前批次的待办，逐条带入 Excel 原行备注。"
+                                    <TextBlock Text="可勾选多条，逐条带入 Excel 原行备注。"
                                                Style="{StaticResource HintText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                 </DockPanel>
                             </Border>
@@ -242,9 +242,18 @@
                     <Grid>
                         <DataGrid x:Name="OrdersGrid" AutoGenerateColumns="False" IsReadOnly="True"
                                   CanUserAddRows="False" SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="OrderSelection_Changed"
-                                  FrozenColumnCount="2" HorizontalScrollBarVisibility="Auto"
+                                  FrozenColumnCount="3" HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Auto" AutomationProperties.Name="咨询工单录入清单">
                             <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="勾选" Width="54" CanUserSort="False">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      IsEnabled="{Binding CanSelect}" HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center" AutomationProperties.Name="勾选工单"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                                 <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="行号" Binding="{Binding RowNumber}" Width="62"/>
                                 <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="工单标题" Binding="{Binding Input.Title}" Width="240"/>
                                 <DataGridTextColumn ElementStyle="{StaticResource ConsultationGridText}" Header="流程状态" Binding="{Binding WorkflowStatus}" Width="130"/>
@@ -279,9 +288,22 @@
                     <Button Content="操作步骤" MinWidth="82" Click="ShowGuide_Click"/>
                     <Button Content="打开日志" MinWidth="82" Margin="0" Click="OpenLogs_Click"/>
                 </StackPanel>
-                <TextBlock x:Name="StatusText" Text="先读取 Excel，选定一条工单。"
-                           Style="{StaticResource HintText}" TextWrapping="Wrap" VerticalAlignment="Center"
-                           AutomationProperties.LiveSetting="Polite"/>
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel x:Name="BatchProgressPanel" Visibility="Collapsed" Margin="0,0,0,6">
+                        <TextBlock x:Name="BatchProgressText" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <ProgressBar x:Name="BatchProgressBar" Height="6" Margin="0,4,0,8"
+                                     Foreground="#CF477A" Background="#F8DFE9" BorderThickness="0"
+                                     AutomationProperties.Name="整批已核验工单进度"/>
+                        <TextBlock x:Name="OrderProgressText" Style="{StaticResource HintText}" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <ProgressBar x:Name="OrderProgressBar" Height="4" Margin="0,4,0,0"
+                                     Foreground="#CB6791" Background="#F8DFE9" BorderThickness="0"
+                                     AutomationProperties.Name="当前工单已完成步骤"/>
+                    </StackPanel>
+                    <TextBlock x:Name="StatusText" Text="先导入 Excel，再勾选要处理的工单。"
+                               Style="{StaticResource HintText}" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
             </DockPanel>
         </Border>
     </Grid>
